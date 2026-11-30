@@ -12,8 +12,9 @@ export const screens = [...tabScreens, 'onboarding', 'chat', 'mission', 'notes',
 export type Screen = typeof screens[number];
 export const screenLabel: Record<Screen, string> = { today: '연못(홈)', practice: '연습 상황 고르기', resources: '도움받기', places: '가볼 곳', journal: '기록', closet: '꾸미기', pond: '연못 마을', onboarding: '연못지기와의 대화', chat: '대화 연습 중', mission: '미션 카드', notes: '개구리 수첩', help: '긴급 도움 창' };
 /** Where the person is right now. What is open over a tab wins over the tab, so its time is not mixed into the tab's. */
-export function placeOf(at: { onboarding?: boolean; help?: boolean; tab: TabScreen; chatting?: boolean; home?: 'mission' | 'notes' | null }): Screen {
+export function placeOf(at: { onboarding?: boolean; help?: boolean; notes?: boolean; tab: TabScreen; chatting?: boolean; home?: 'mission' | 'notes' | null }): Screen {
   if (at.onboarding) return 'onboarding'; if (at.help) return 'help';
+  if (at.notes) return 'notes'; // 개구리 수첩 opens from the 기록 tab since 0.60.0
   if (at.tab === 'practice' && at.chatting) return 'chat';
   if (at.tab === 'today' && at.home) return at.home; return at.tab;
 }

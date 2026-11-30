@@ -17,6 +17,16 @@ export type PadKind = 'photo' | 'text';
 export type Pad = { id: string; cohortId: string; participantId: string; at: string; hidden: boolean; kind: PadKind; text: string };
 /** What a member sees of one pad. `hidden` is only ever true on their own pad, after an operator took it down. */
 export type PadView = { id: string; at: string; mine: boolean; hidden: boolean; kind: PadKind; text: string };
+/**
+ * What a text pad can be about, offered above the line because the interview found it hard to tell what belongs on a pad (0.62.0).
+ * Choosing one only changes the example in the empty line. The topic is not sent, stored or shown on the pad.
+ */
+export const padTopics = [
+  { id: 'did', label: '오늘 해본 것', hint: '예: 창문 열고 바람 1분' },
+  { id: 'place', label: '가본 곳', hint: '예: 집 앞 공원 벤치, 조용했어요' },
+  { id: 'word', label: '건네는 한마디', hint: '예: 오늘도 여기 있어요' },
+] as const;
+export type PadTopic = typeof padTopics[number]['id'];
 /** One line for a text pad: control characters and line breaks become spaces, and nothing empty or over-long gets through. */
 export function cleanPadText(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > MAX_PAD_TEXT * 4) return null;

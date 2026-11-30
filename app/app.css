@@ -494,7 +494,7 @@ dialog .dialog-content:before{content:'';position:absolute;left:50%;top:9px;widt
 /* 0.43.0 — the screen answers the finger: a ripple where something pressable is touched, a pressed look for what had none, and a hint on the friend until its first touch */
 .tap-ripple{position:fixed;z-index:9999;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(86,160,190,.6),inset 0 0 0 1.5px rgba(86,160,190,.4);pointer-events:none;animation:tap-ripple .62s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes tap-ripple{from{transform:scale(.3);opacity:.95}to{transform:scale(3.6);opacity:0}}
-.app-root :is(.hints button,.help-switch button,.closet-tabs button,.wearing-chips button,.rating-row button,.breath-link,.voice-toggle,.send-button,.mic-button,.wave-list button,.answer-emojis button,.closet-home,.leaf-wallet,.icon-button,.journey-chip):active:not(:disabled){transform:scale(.95)}
+.app-root :is(.hints button,.help-switch button,.closet-tabs button,.wearing-chips button,.rating-row button,.breath-link,.voice-toggle,.send-button,.mic-button,.wave-list button,.answer-emojis button,.closet-home,.leaf-wallet,.icon-button):active:not(:disabled){transform:scale(.95)}
 .app-root :is(.text-button,.back-button,.rest-link,.menu-list>button,.menu-list>a,.mobile-info button,.mobile-info a):active:not(:disabled){opacity:.55}
 .menu-list .menu-state{margin-left:auto;font-size:12.5px;color:#6e7a8c}
 .frog3d-nudge{position:absolute;left:50%;bottom:13%;z-index:3;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border-radius:999px;background:#ffffffeb;color:#3a4657;font-size:12px;font-weight:650;line-height:1.5;box-shadow:0 4px 14px #1f4a5229;pointer-events:none;white-space:nowrap;animation:nudge-bob 1.6s ease-in-out infinite}
@@ -521,9 +521,6 @@ dialog .dialog-content:before{content:'';position:absolute;left:50%;top:9px;widt
 .evolve-gift{margin-top:10px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.wardrobe-item.basic,.closet-action .primary.nudge{animation:none}}
 /* 0.45.0 — 개구리 수첩: the friend's five looks (what is ahead is a silhouette), the pond's promises, and real frog stories */
-.growth-chip{display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;min-height:32px;margin:-6px 0}
-.growth-chip svg:last-child{opacity:.7;margin-left:-3px}
-.growth-chip:active{opacity:.6}
 .frog-notes h2{font-size:21px!important;letter-spacing:-.6px;line-height:1.4;margin:2px 0 4px!important}
 .frog-notes .notes-now{font-size:13px;color:#6b7684;margin-bottom:16px}
 .notes-path{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 -6px 22px;padding:10px 4px 12px;border-radius:20px;background:#f4f3ef}

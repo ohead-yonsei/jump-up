@@ -216,4 +216,9 @@ await test('Supabase keeps photos in the private bucket with the server key, the
  calls.length=0;await store.removeParticipant(pid);assert.deepEqual(calls.map(c=>[c.method,c.path]),[['GET','/rest/v1/pads'],['GET','/rest/v1/pads'],['DELETE','/storage/v1/object/lily-pads'],['DELETE','/rest/v1/participants']]);
  calls.length=0;assert.equal(await store.pad('../not-a-uuid'),null);assert.deepEqual(await store.cohortPads('nope'),[]);await store.setPadHidden('nope',true);assert.equal(calls.length,0,'ids that are not uuids never reach Supabase');
 });
+await test('a text pad offers three things to write about, each with an example that would itself fit on a pad',()=>{
+ assert.deepEqual(pond.padTopics.map(t=>t.id),['did','place','word']);
+ for(const t of pond.padTopics){assert.ok(t.label.length<=8,t.label);assert.ok(t.hint.startsWith('예: '),t.hint);assert.equal(pond.cleanPadText(t.hint.slice(3)),t.hint.slice(3));
+  assert.doesNotMatch(t.label+t.hint,/힘내|할 수 있|해야|열심히|실패/,'no pushing in what the pond suggests');}
+});
 console.log(`${passed} lily pad checks passed. The pond in the app, the operator page and a real Supabase bucket are checked by hand (README).`);

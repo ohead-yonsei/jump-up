@@ -15,18 +15,20 @@
    --lift how far the feet sit above the canvas bottom, --feet how far above the pond's bottom edge. */
 .pond-stage{container:stage/size;flex:1 1 188px;min-height:188px;max-height:560px;margin-top:2px}
 /* a chip or the welcome-back gift on the pond needs a little more room under the greeting */
-.pond-stage:has(.pond-stage-care),.pond-stage:has(.is-return){min-height:220px}
+.pond-stage:has(.is-return){min-height:220px}
 .pond-stage.is-held{flex:none}
 .pond-stage-frog,.pond-stage-sky{--wc:100cqw;--hc:min(430px,84cqh);--fs:min(var(--hc),calc(var(--wc)/.9));--lift:calc(var(--hc)*.5 - var(--fs)*.298);--feet:max(calc(8px + var(--lift)),calc(62px + var(--fs)*.0655))}
 .pond-stage-frog{top:auto;bottom:calc(var(--feet) - var(--lift));height:var(--hc)}
 .pond-stage-sky .pad{bottom:calc(var(--feet) - var(--fs)*.0655);width:calc(var(--fs)*.54);height:calc(var(--fs)*.131)}
 /* a long name gets smaller letters so it stays beside the friend, not over it */
 .pond-stage-copy h1 em.name-xs{font-size:22px}
-.pond-stage-care{position:absolute;z-index:2;right:12px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+/* 0.60.0: the bedtime and rest-rhythm chips sit beside the day's question (or on their own before a start point is chosen), not on the pond */
+.care-chips{display:flex;flex-wrap:wrap;gap:6px}
 .care-chip{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:17px;background:#ffffffe6;color:#4a5670;font-size:12.5px;font-weight:700;box-shadow:0 2px 8px #35404f14;white-space:nowrap}
 .care-chip.night{background:#3b3f68;color:#f1eeff}
 .care-chip:active{transform:scale(.96)}
-.poljjak-home>.pond-stage-care{position:static;flex-direction:row;justify-content:flex-start}
+.home-energy-top .care-chip{height:28px;padding:0 10px;font-size:12px;box-shadow:none;background:var(--soft)}
+.home-energy-top .care-chip.night{background:#3b3f68}
 .pond-stage-bottom{z-index:2}
 .pond-stage-bottom.is-return{gap:10px;padding:7px 7px 7px 12px}
 .pond-stage-bottom.is-return>span{gap:8px;min-width:0;color:var(--accent)}
@@ -49,7 +51,6 @@
  .pond-stage-copy h1 em.name-s{font-size:17px;line-height:1.67}
  .pond-stage-copy h1 em.name-xs{font-size:14.5px;line-height:1.95}
  .pond-stage-hint{display:none}
- .pond-stage-care{left:12px;right:auto;top:auto;bottom:88px;align-items:flex-start}
  .pond-stage-bottom{left:12px;right:auto;flex-direction:column;align-items:flex-start;gap:6px;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
  .pond-stage-bottom>span{padding:3px 9px;border-radius:10px;background:#ffffffc2;font-size:11.5px}
  .is-night .pond-stage-bottom{background:none}
@@ -59,16 +60,12 @@
  .pond-stage-bottom.is-return>span{padding:0;background:none}
  .pond-stage-bottom.is-return>span>svg{display:none}
  .pond-stage-bottom.is-return>button{justify-content:center;padding:8px 10px}
- .pond-stage:has(.is-return) .pond-stage-care{display:none}
 }
 @keyframes bubble-side{0%{opacity:0;transform:translateY(8px) scale(.85)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 
 /* Today's energy: three choices in one row, with the way into 나의 봄 여정 beside the question. */
-.home-energy-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.home-energy-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-height:28px}
 .home-energy h2{font-size:15px;line-height:1.4;letter-spacing:-.4px;font-weight:750;color:#303a47}
-.journey-chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 6px;margin-right:-4px;border-radius:14px;font-size:12.5px;font-weight:700;color:#4d5968;white-space:nowrap}
-.journey-chip>svg{color:#98a2b0}
-.journey-chip:active{background:var(--soft)}
 .energy-pick{display:flex;gap:6px;margin-top:6px}
 .energy-choice{flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border-radius:15px;border:1.5px solid var(--hair);background:#fff;color:#4d5968;font-size:13.5px;font-weight:650;letter-spacing:-.3px;white-space:nowrap;transition:transform .12s,border-color .2s,background .2s}
 .energy-choice.selected{border-color:var(--accent);background:var(--btn);color:var(--brand-ink);font-weight:750}
@@ -188,3 +185,14 @@
 @keyframes evolve-go{0%,100%{box-shadow:0 6px 18px #16233a40}50%{box-shadow:0 6px 26px #ffd56b80}}
 @keyframes ready-evolve{0%,100%{transform:none}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:none}}
 @media (prefers-reduced-motion:reduce){.evolve-go,.complete-frog.ready-evolve{animation:none}}
+
+/* 0.60.0 — a quieter home: one way into 꾸미기 that also shows the leaves, and the notebook and the journey on the 기록 tab */
+.pond-stage-bottom .closet-leaves{display:inline-flex;align-items:center;gap:2px;margin-left:2px;padding-left:8px;border-left:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:12px;font-weight:750;letter-spacing:-.2px}
+.journal-links{display:grid;gap:8px;margin:14px 0 10px}
+.journal-links .home-entry{background:#fff;border-color:var(--line,#e6e8ec)}
+.journal-links .home-entry-icon{background:var(--sky)}
+.journal-links .home-entry-copy strong .gift-dot{margin:0 0 6px 4px}
+/* 0.61.0 — what the first day kept back fades in when the friend shows it */
+.just-opened{animation:home-opened .8s cubic-bezier(.2,.7,.3,1) both}
+@keyframes home-opened{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.just-opened{animation:none}}

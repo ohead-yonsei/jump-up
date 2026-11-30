@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowLeft,ArrowRight,Camera,LoaderCircle,X,EyeOff,ShieldCheck,Users,PenLine,Lock,LogOut,Leaf,Heart,MoreHorizontal,Volume2,VolumeX} from 'lucide-react';
-import {padLook,PAD_SIDE,PAD_MISSIONS,MAX_PAD_TEXT,CHEERS,type PadView,type FrogView,type FrogCard,type CheerView,type CheerKind} from '@/lib/pond';
+import {padLook,PAD_SIDE,PAD_MISSIONS,MAX_PAD_TEXT,CHEERS,padTopics,type PadTopic,type PadView,type FrogView,type FrogCard,type CheerView,type CheerKind} from '@/lib/pond';
 import {frogColors,isGrowth,growthOf,wardrobeItems,type Character,type CharacterGame} from '@/lib/character';
 import type {FrogLook} from '@/lib/frog-scene';
 import {needsSupport} from '@/lib/content';
@@ -78,7 +78,7 @@ export function CohortPond({token,game,draft,onDraftUsed,onToast,onBack,onJoin,l
  const [sound,toggleSound]=useSoundSwitch();
  const [village,setVillage]=useState<Village|null>(null);const [photos,setPhotos]=useState<Record<string,string>>({});const owned=useRef<string[]>([]);
  const [error,setError]=useState('');const [picked,setPicked]=useState<{blob:Blob;url:string}|null>(null);const [preparing,setPreparing]=useState(false);const [busy,setBusy]=useState(false);
- const [writing,setWriting]=useState(false);const [text,setText]=useState('');const [more,setMore]=useState(false);
+ const [writing,setWriting]=useState(false);const [text,setText]=useState('');const [topic,setTopic]=useState<PadTopic|null>(null);const [more,setMore]=useState(false);
  const [open,setOpen]=useState<Open|null>(null);const [removing,setRemoving]=useState(false);const [again,setAgain]=useState(0);const [panel,setPanel]=useState<'more'|'compose'|null>(null);const [host,setHost]=useState<Element|null>(null);
  useEffect(()=>{setHost(document.querySelector('.app-root'));},[]);const [moved,setMoved]=useState(false);
  const fileRef=useRef<HTMLInputElement>(null);const sheetRef=useRef<HTMLDialogElement>(null);const confirmRef=useRef<HTMLElement>(null);
@@ -157,7 +157,8 @@ export function CohortPond({token,game,draft,onDraftUsed,onToast,onBack,onJoin,l
    <div className="button-row"><button className="secondary" disabled={busy} onClick={cancel}>그만두기</button><button className="primary" disabled={busy} onClick={float}>{busy?<LoaderCircle className="spin" size={17}/>:null}연잎 띄우기</button></div></section>}
   {writing&&!picked&&<section ref={confirmRef} className="pond-confirm" aria-label="글 연잎 띄우기"><LilyPad id="preview" text={line||'한 줄'} size={168} label="띄울 글 미리보기"/>
    <h3>연잎에 한 줄을 적어 띄워요</h3>
-   <label className="pond-line"><span className="sr-only">연잎에 적을 한 줄</span><input value={text} maxLength={MAX_PAD_TEXT} placeholder="오늘 본 것, 좋았던 것, 한 단어도 좋아요" enterKeyHint="done" onChange={e=>setText(e.target.value)}/><small aria-hidden="true">{[...line].length}/{MAX_PAD_TEXT}</small></label>
+   <div className="pond-topics" role="group" aria-label="적을 거리 고르기">{padTopics.map(t=><button type="button" key={t.id} aria-pressed={topic===t.id} className={topic===t.id?'selected':undefined} onClick={()=>setTopic(topic===t.id?null:t.id)}>{t.label}</button>)}</div>
+   <label className="pond-line"><span className="sr-only">연잎에 적을 한 줄</span><input value={text} maxLength={MAX_PAD_TEXT} placeholder={padTopics.find(t=>t.id===topic)?.hint??'오늘 본 것, 좋았던 것, 한 단어도 좋아요'} enterKeyHint="done" onChange={e=>setText(e.target.value)}/><small aria-hidden="true">{[...line].length}/{MAX_PAD_TEXT}</small></label>
    {worried?<div className="pond-support" role="note"><p>이 글은 연못에 띄우지 않아요. 지금 많이 힘들다면 혼자 견디지 않아도 괜찮아요. 109에서는 24시간 이야기할 수 있어요.</p><a className="secondary" href="tel:109">109 상담전화</a></div>
     :<ul><li>같은 기수 사람들과 기수 운영진이 볼 수 있어요. 누가 띄웠는지는 다른 참여자에게 보이지 않아요.</li><li>이름, 연락처, 집 주소처럼 나를 알 수 있는 것은 빼는 걸 권해요.</li><li>언제든 내 연잎을 눌러 내릴 수 있어요.</li></ul>}
    <div className="button-row"><button className="secondary" disabled={busy} onClick={cancel}>그만두기</button><button className="primary" disabled={busy||!line||worried} onClick={float}>{busy?<LoaderCircle className="spin" size={17}/>:null}연잎 띄우기</button></div></section>}

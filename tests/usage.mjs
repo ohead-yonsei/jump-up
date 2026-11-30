@@ -73,6 +73,7 @@ test('the operator page adds a cohort up by place: longest first, share of all t
 test('a place is the tab, or what is open over it: the first talk, a chat under way, a mission card, the notebook, the help window',()=>{
  assert.equal(u.placeOf({tab:'today'}),'today');assert.equal(u.placeOf({tab:'today',home:'mission'}),'mission');assert.equal(u.placeOf({tab:'today',home:'notes'}),'notes');
  assert.equal(u.placeOf({tab:'journal',home:'mission'}),'journal','what was open on the home does not follow to another tab');
+ assert.equal(u.placeOf({tab:'journal',notes:true}),'notes','the notebook opens from the 기록 tab since 0.60.0 and keeps its own time');assert.equal(u.placeOf({tab:'journal',notes:true,help:true}),'help');
  assert.equal(u.placeOf({tab:'practice',chatting:false}),'practice');assert.equal(u.placeOf({tab:'practice',chatting:true}),'chat');assert.equal(u.placeOf({tab:'places',chatting:true}),'places','a chat left half way is not counted on other tabs');
  assert.equal(u.placeOf({tab:'practice',chatting:true,help:true}),'help');assert.equal(u.placeOf({tab:'today',home:'notes',help:true,onboarding:true}),'onboarding');
  for(const tab of u.tabScreens)assert.equal(u.placeOf({tab}),tab);

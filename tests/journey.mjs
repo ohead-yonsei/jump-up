@@ -6,7 +6,26 @@ const src=await fs.readFile(new URL('../lib/journey.ts',import.meta.url),'utf8')
 await fs.writeFile(new URL('journey.js',out),ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText);
 const j=await import(new URL('journey.js',out));let n=0;
 const test=(name,fn)=>{fn();n++;console.log('PASS '+name)};
-test('84 unique missions cover every goal and stage seven times',()=>{assert.equal(j.springMissions.length,84);assert.equal(new Set(j.springMissions.map(m=>m.id)).size,84);for(const g of j.goals)for(let stage=0;stage<4;stage++)assert.equal(j.springMissions.filter(m=>m.goal===g.id&&m.springStage===stage).length,7);assert(j.springMissions.every(m=>m.steps.length===3&&m.title&&m.minutes));for(const id of ['rhythm-hair','outside-living'])assert(j.springMissions.some(m=>m.id===id),id)});
+test('82 unique active missions cover all goals and stages',()=>{
+ const counts={rhythm:[7,7,7,6],outside:[7,6,7,7],connect:[7,7,7,7]};
+ assert.equal(j.springMissions.length,82);
+ assert.equal(new Set(j.springMissions.map(m=>m.id)).size,82);
+ for(const g of j.goals){
+  const actual=counts[g.id].map((_,stage)=>j.springMissions.filter(m=>m.goal===g.id&&m.springStage===stage).length);
+  assert.deepEqual(actual,counts[g.id],g.id);
+ }
+ assert(j.springMissions.every(m=>m.steps.length===3&&m.title&&m.minutes));
+});
+test('retired missions keep earned progress but cannot be recommended or completed anew',()=>{
+ for(const [goal,stage,id] of [['outside',1,'outside-living'],['rhythm',3,'rhythm-hobby']]){
+  const fresh={...j.createProfile(1,0,goal),stage};
+  const restored=j.validProfile({...fresh,completed:[id]});
+  assert.deepEqual(restored.completed,[id]);
+  assert.equal(j.canJump(restored),stage<3);
+  assert.deepEqual(j.markSpringComplete(fresh,id),fresh);
+  assert(j.springMissions.every(m=>m.id!==id));
+ }
+});
 test('‘다른 미션’ walks the whole pool once before anything repeats, and reshuffles by day',()=>{const day=new Date(2026,9,27);for(const goal of j.goals)for(let stage=0;stage<4;stage++)for(let energy=1;energy<=3;energy++){const p={...j.createProfile(3,3,goal.id),stage};const pool=j.missionPool(p,energy,day);const expected=j.springMissions.filter(m=>m.goal===goal.id&&m.springStage<=j.energyCeiling(energy,stage)).length;assert.equal(pool.length,expected,goal.id+stage+energy);const seen=pool.map((_,o)=>j.pickMission(p,energy,o,day).id);assert.equal(new Set(seen).size,expected,goal.id+stage+energy);assert.equal(j.pickMission(p,energy,pool.length,day).id,seen[0]);assert.equal(j.pickMission(p,energy,-1,day).id,seen.at(-1))}const p={...j.createProfile(3,3,'outside'),stage:2};assert.equal(j.pickMission(p,3,0,day).springStage,2);assert.deepEqual(j.missionPool(p,3,day).map(m=>m.id),j.missionPool(p,3,day).map(m=>m.id));assert.notDeepEqual(j.missionPool(p,3,day).map(m=>m.id),j.missionPool(p,3,new Date(2026,9,28)).map(m=>m.id))});
 test('starting point uses relevant self-selected comfort and goal',()=>{assert.equal(j.createProfile(3,0,'outside').stage,3);assert.equal(j.createProfile(3,0,'connect').stage,0);assert.equal(j.createProfile(3,3,'rhythm').stage,0)});
 test('every state and energy stays within both the chosen stage and today\'s ceiling',()=>{for(const goal of j.goals)for(let stage=0;stage<4;stage++)for(let energy=1;energy<=3;energy++){const p={...j.createProfile(3,3,goal.id),stage};const pool=j.missionPool(p,energy);assert(pool.length>=7);assert.equal(new Set(pool.map(m=>m.id)).size,pool.length);assert(pool.every(m=>m.goal===goal.id&&m.springStage<=stage&&m.springStage<=j.energyCeiling(energy,stage)))}});
@@ -21,7 +40,7 @@ test('profile restores valid progress and rejects corrupted or unknown state',()
 test('revisiting onboarding with unchanged answers preserves earned progress',()=>{let p=j.markSpringComplete(j.createProfile(0,0,'outside'),'outside-window');p=j.jump(p);const next=j.profileFromChoices(p,0,0,'outside');assert.equal(next.stage,1);assert.deepEqual(next.completed,['outside-window']);assert.notEqual(next.completed,p.completed)});
 test('changing an onboarding goal or comfort starts the newly chosen journey',()=>{const p=j.jump(j.markSpringComplete(j.createProfile(0,0,'outside'),'outside-window'));const next=j.profileFromChoices(p,0,2,'connect');assert.equal(next.goal,'connect');assert.equal(next.stage,2);assert.deepEqual(next.completed,[]);assert.deepEqual(j.profileFromChoices(null,1,0,'outside'),j.createProfile(1,0,'outside'))});
 test('oscillating daily-life answer starts at the widest pond and is stored as its own choice',()=>{assert.equal(j.outsideOptions.length,5);assert.equal(j.outsideOptions[4],'일상 생활을 잘 지내고 있지만 가끔 다시 혼자 있고 싶어요');const p=j.createProfile(4,1,'outside');assert.equal(p.stage,3);assert.equal(p.outside,4);assert(j.isWave(p));assert(!j.isWave(j.createProfile(3,1,'outside')));assert.equal(j.createProfile(4,1,'connect').stage,1);assert.deepEqual(j.validProfile(JSON.parse(JSON.stringify(p))),p);assert.equal(j.validProfile({...p,outside:5}),null)});
-test('rest-rhythm missions are separate from stage progress',()=>{assert.equal(j.waveMissions.length,4);assert(j.waveMissions.every(m=>m.id.startsWith('wave-')&&m.steps.length===3));const p=j.createProfile(4,0,'rhythm');assert.equal(j.markSpringComplete(p,'wave-plan'),p);assert.equal(j.springMissions.length,84)});
+test('rest-rhythm missions are separate from stage progress',()=>{assert.equal(j.waveMissions.length,4);assert(j.waveMissions.every(m=>m.id.startsWith('wave-')&&m.steps.length===3));const p=j.createProfile(4,0,'rhythm');assert.equal(j.markSpringComplete(p,'wave-plan'),p)});
 console.log(`${n} Poljjak journey checks passed.`);
 {
  const lsrc=await fs.readFile(new URL('../lib/loneliness.ts',import.meta.url),'utf8');
